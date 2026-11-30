@@ -3,661 +3,1063 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PDV Limonada — Portfólio dos Educandos</title>
-  <style>
-    :root {
-      --verde-escuro: #1b5e20;
-      --verde-medio: #2e7d32;
-      --verde-claro: #e8f5e9;
-      --limao-fundo: #fff9c4;
-      --limao-borda: #fbc02d;
-      --texto: #212121;
-      --texto-suave: #555555;
-      --fundo: #f5f7f5;
-      --branco: #ffffff;
-      --borda: #dce3dc;
-    }
+  <title>PDV Limonada — Sistema de Atendimento &amp; Comandas</title>
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            limonada: {
+              bg: '#FAFDF6',
+              light: '#FFF9C4',
+              yellow: '#FBC02D',
+              green: '#1B5E20',
+              leaf: '#2E7D32',
+              mint: '#E8F5E9',
+              border: '#DCE7D3',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Estilos base e micro-interações */
+    html {
+      scroll-behavior: smooth;
     }
 
     body {
-      background-color: var(--fundo);
-      color: var(--texto);
-      line-height: 1.5;
+      background-color: #FAFDF6;
+      color: #1A2E1A;
+      overflow-x: hidden;
     }
 
-    header {
-      background: linear-gradient(135deg, var(--verde-escuro), var(--verde-medio));
-      color: var(--branco);
-      padding: 2.2rem 1.2rem;
-      text-align: center;
-      border-bottom: 5px solid var(--limao-borda);
+    /* Padrão sutil de pontilhado no fundo do hero */
+    .citrus-pattern {
+      background-image: radial-gradient(#DCE7D3 1.25px, transparent 1.25px);
+      background-size: 22px 22px;
     }
 
-    .badge {
-      display: inline-block;
-      background-color: var(--limao-fundo);
-      color: var(--verde-escuro);
-      font-weight: 700;
-      font-size: 0.78rem;
-      padding: 0.25rem 0.75rem;
-      border-radius: 999px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      margin-bottom: 0.7rem;
-    }
-
-    header h1 {
-      font-size: 1.9rem;
-      margin-bottom: 0.5rem;
-    }
-
-    header p {
-      max-width: 680px;
-      margin: 0 auto;
-      font-size: 1rem;
-      opacity: 0.95;
-    }
-
-    .container {
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: 1.5rem 1rem 3rem;
-    }
-
-    /* Fluxo do Sistema */
-    .fluxo {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 1rem;
-      margin-bottom: 2rem;
-    }
-
-    .fluxo-card {
-      background: var(--branco);
-      border: 1px solid var(--borda);
-      border-radius: 12px;
-      padding: 1.1rem;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
-    }
-
-    .fluxo-num {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background: var(--verde-claro);
-      color: var(--verde-escuro);
-      font-weight: 700;
-      font-size: 0.9rem;
-      margin-bottom: 0.5rem;
-    }
-
-    .fluxo-card h3 {
-      font-size: 1rem;
-      color: var(--verde-escuro);
-      margin-bottom: 0.25rem;
-    }
-
-    .fluxo-card p {
-      font-size: 0.88rem;
-      color: var(--texto-suave);
-    }
-
-    /* Área Principal: PDV + Comanda */
-    .grid-pdv {
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 1.5rem;
-      align-items: start;
-      margin-bottom: 2rem;
-    }
-
-    @media (max-width: 820px) {
-      .grid-pdv {
-        grid-template-columns: 1fr;
+    /* Animação suave de entrada de nova linha na planilha */
+    @keyframes rowHighlight {
+      0% {
+        background-color: #FFF9C4;
+        transform: translateY(-6px);
+        opacity: 0.4;
+      }
+      50% {
+        background-color: #E8F5E9;
+        transform: translateY(0);
+        opacity: 1;
+      }
+      100% {
+        background-color: #FFFFFF;
       }
     }
 
-    .painel {
-      background: var(--branco);
-      border: 1px solid var(--borda);
-      border-radius: 14px;
-      padding: 1.4rem;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+    .animate-new-row {
+      animation: rowHighlight 1.8s ease-out forwards;
     }
 
-    .painel h2 {
-      font-size: 1.2rem;
-      color: var(--verde-escuro);
-      margin-bottom: 0.25rem;
+    /* Animação de pulso na comanda quando finalizada */
+    @keyframes receiptReady {
+      0% { transform: scale(0.985); }
+      50% { transform: scale(1.01); }
+      100% { transform: scale(1); }
     }
 
-    .subtitulo {
-      font-size: 0.88rem;
-      color: var(--texto-suave);
-      margin-bottom: 1.2rem;
+    .animate-receipt-ready {
+      animation: receiptReady 0.45s ease-out;
     }
 
-    .campo {
-      margin-bottom: 1rem;
-    }
-
-    .campo label {
-      display: block;
-      font-weight: 600;
-      font-size: 0.9rem;
-      margin-bottom: 0.35rem;
-      color: var(--texto);
-    }
-
-    input[type="text"], select {
-      width: 100%;
-      padding: 0.65rem 0.8rem;
-      border: 1.5px solid #cfd8cf;
-      border-radius: 8px;
-      font-size: 0.95rem;
-      background: #fff;
-    }
-
-    input[type="text"]:focus, select:focus {
-      outline: none;
-      border-color: var(--verde-medio);
-    }
-
-    .opcoes-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
-      gap: 0.5rem;
-    }
-
-    .chip-check {
-      display: flex;
-      align-items: center;
-      gap: 0.45rem;
-      border: 1.5px solid #cfd8cf;
-      border-radius: 8px;
-      padding: 0.5rem 0.65rem;
-      font-size: 0.86rem;
-      cursor: pointer;
-      user-select: none;
-      transition: all 0.15s ease;
-    }
-
-    .chip-check:hover {
-      background: var(--verde-claro);
-      border-color: var(--verde-medio);
-    }
-
-    .chip-check input {
-      accent-color: var(--verde-medio);
-      width: 16px;
-      height: 16px;
-    }
-
-    .btn-principal {
-      width: 100%;
-      background: var(--verde-medio);
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      padding: 0.85rem 1rem;
-      font-size: 1rem;
-      font-weight: 700;
-      cursor: pointer;
-      margin-top: 0.5rem;
-      transition: background 0.15s ease;
-    }
-
-    .btn-principal:hover {
-      background: var(--verde-escuro);
-    }
-
-    .status-msg {
-      display: none;
-      margin-top: 0.85rem;
-      padding: 0.65rem 0.85rem;
-      border-radius: 8px;
-      background: var(--verde-claro);
-      color: var(--verde-escuro);
-      font-size: 0.88rem;
-      font-weight: 600;
-      border-left: 4px solid var(--verde-medio);
-    }
-
-    /* Comanda 2 Vias */
-    .comanda-wrapper {
-      border: 2px dashed #9e9e9e;
-      border-radius: 10px;
-      background: #fff;
-      overflow: hidden;
-    }
-
-    .via {
-      padding: 1rem 1.1rem;
-    }
-
-    .via-topo {
-      background: var(--limao-fundo);
-      text-align: center;
-      padding: 0.55rem;
-      border-radius: 6px;
-      margin-bottom: 0.7rem;
-      border: 1px solid #f0e475;
-    }
-
-    .via-topo strong {
-      display: block;
-      color: var(--verde-medio);
-      font-size: 1.15rem;
-      letter-spacing: 0.04em;
-    }
-
-    .via-topo span {
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: #555;
-      letter-spacing: 0.06em;
-    }
-
-    .pedido-num {
-      text-align: center;
-      font-size: 1.15rem;
-      font-weight: 800;
-      color: var(--verde-escuro);
-      margin-bottom: 0.65rem;
-    }
-
-    .linha-dado {
-      font-size: 0.9rem;
-      margin-bottom: 0.32rem;
-      color: #424242;
-    }
-
-    .linha-dado strong {
-      color: #000;
-    }
-
-    .divisor-via {
-      border-top: 1px dashed #bdbdbd;
-      margin: 0.55rem 0;
-    }
-
-    .rodape-via {
-      text-align: right;
-      font-size: 0.78rem;
-      font-style: italic;
-      color: #757575;
-      margin-top: 0.5rem;
-    }
-
-    .corte-linha {
-      border-top: 2px dashed #9e9e9e;
-      text-align: center;
-      position: relative;
-      margin: 0.2rem 0;
-    }
-
-    .corte-linha span {
-      background: #fff;
-      padding: 0 0.5rem;
-      font-size: 0.72rem;
-      color: #757575;
-      position: relative;
-      top: -0.65rem;
-    }
-
-    .btn-secundario {
-      width: 100%;
-      margin-top: 0.85rem;
-      background: #fff;
-      color: var(--verde-escuro);
-      border: 1.5px solid var(--verde-medio);
-      border-radius: 8px;
-      padding: 0.6rem;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-secundario:hover {
-      background: var(--verde-claro);
-    }
-
-    /* Tabela Planilha ao Vivo */
-    .tabela-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      margin-bottom: 0.8rem;
-    }
-
-    .btn-reset {
-      background: #f1f3f1;
-      border: 1px solid #cfd8cf;
-      border-radius: 6px;
-      padding: 0.35rem 0.7rem;
-      font-size: 0.82rem;
-      cursor: pointer;
-      color: #333;
-    }
-
-    .tabela-scroll {
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.88rem;
-    }
-
-    th {
-      background: #212121;
-      color: #fff;
-      text-align: left;
-      padding: 0.6rem 0.75rem;
-      font-weight: 600;
-      white-space: nowrap;
-    }
-
-    td {
-      padding: 0.6rem 0.75rem;
-      border-bottom: 1px solid var(--borda);
-    }
-
-    tr.novo-registro {
-      background-color: var(--limao-fundo);
-      transition: background-color 1.5s ease;
-    }
-
-    footer {
-      text-align: center;
-      font-size: 0.85rem;
-      color: var(--texto-suave);
-      padding: 1.5rem 1rem;
-      border-top: 1px solid var(--borda);
-    }
-
+    /* Regras exclusivas de impressão: imprime APENAS a comanda em 2 vias */
     @media print {
+      @page {
+        size: A4 portrait;
+        margin: 10mm;
+      }
+
       body * {
-        visibility: hidden;
+        visibility: hidden !important;
       }
-      #area-comanda, #area-comanda * {
-        visibility: visible;
+
+      body {
+        background: #FFFFFF !important;
       }
-      #area-comanda {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
+
+      #printable-receipt,
+      #printable-receipt * {
+        visibility: visible !important;
+      }
+
+      #printable-receipt {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        max-width: 105mm !important; /* Coluna esquerda da folha A4 */
+        box-shadow: none !important;
+        margin: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
       }
     }
   </style>
 </head>
-<body>
+<body class="font-sans antialiased selection:bg-[#FFF9C4] selection:text-[#1B5E20]">
 
-  <header>
-    <div class="badge">Entrega de Portfólio • Informática Educativa</div>
-    <h1>PDV Limonada — Sistema de Pedidos &amp; Comandas</h1>
-    <p>Demonstração interativa do sistema desenvolvido pelos educandos para atendimento em fila, registro automático em planilha na nuvem e impressão instantânea de comandas.</p>
+  <!-- Barra Superior de Navegação -->
+  <header class="sticky top-0 z-30 bg-[#FAFDF6]/90 backdrop-blur-md border-b border-[#DCE7D3]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Marca do Projeto -->
+      <a href="#topo" class="flex items-center gap-2.5 group">
+        <div class="w-10 h-10 rounded-xl bg-[#FFF9C4] border-2 border-[#FBC02D] flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+          <!-- Ícone SVG de fatia de limão -->
+          <svg class="w-6 h-6 text-[#1B5E20]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" fill="#FBC02D" fill-opacity="0.35"/>
+            <path d="M12 3v18M3 12h18M5.64 5.64l12.72 12.72M18.36 5.64L5.64 18.36"/>
+          </svg>
+        </div>
+        <div>
+          <span class="font-extrabold text-[#1B5E20] tracking-tight text-base sm:text-lg block leading-none">PDV Limonada</span>
+          <span class="text-[11px] font-medium text-[#2E7D32] hidden sm:block">Portfólio Educacional • Automação</span>
+        </div>
+      </a>
+
+      <!-- Links rápidos -->
+      <nav class="flex items-center gap-2 sm:gap-4 text-xs sm:text-sm font-semibold text-[#1B5E20]">
+        <a href="#simulador" class="px-3 py-2 rounded-xl hover:bg-[#FFF9C4] transition-colors">Simulador</a>
+        <a href="#planilha" class="px-3 py-2 rounded-xl hover:bg-[#FFF9C4] transition-colors">Planilha</a>
+        <span class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#E8F5E9] text-[#1B5E20] text-xs font-bold border border-[#C8E6C9]">
+          <span class="w-2 h-2 rounded-full bg-[#2E7D32]"></span>
+          Acesso Público
+        </span>
+      </nav>
+    </div>
   </header>
 
-  <main class="container">
-    <section class="fluxo">
-      <div class="fluxo-card">
-        <div class="fluxo-num">1</div>
-        <h3>Atendimento na Fila</h3>
-        <p>O educando registra o nome do cliente, tipo, sabor e complementos em um formulário rápido no computador.</p>
-      </div>
-      <div class="fluxo-card">
-        <div class="fluxo-num">2</div>
-        <h3>Planilha &amp; PDF na Nuvem</h3>
-        <p>Cada pedido alimenta o Google Planilhas com tradução automática de códigos e gera um PDF em 2 vias.</p>
-      </div>
-      <div class="fluxo-card">
-        <div class="fluxo-num">3</div>
-        <h3>Impressão Sem Cliques</h3>
-        <p>Um monitor local detecta o novo PDF sincronizado e envia direto para a impressora (Produção e Cliente).</p>
-      </div>
-    </section>
+  <!-- 1. Cabeçalho de Apresentação (Hero) -->
+  <section id="topo" class="citrus-pattern border-b border-[#DCE7D3] pt-8 pb-10 sm:pt-12 sm:pb-14">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="max-w-3xl">
+        <!-- Badge de Portfólio -->
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FFF9C4] border border-[#FBC02D] text-[#1B5E20] text-xs sm:text-sm font-bold shadow-xs mb-4">
+          <svg class="w-4 h-4 text-[#1B5E20] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/>
+          </svg>
+          <span>Entrega de Portfólio • Projeto de Tecnologia &amp; Atendimento</span>
+        </div>
 
-    <section class="grid-pdv">
-      <!-- Formulário Simulador -->
-      <div class="painel">
-        <h2>Simulador de Pedido (Teste ao Vivo)</h2>
-        <p class="subtitulo">Preencha os campos abaixo para testar como o sistema registra e monta a comanda:</p>
+        <!-- Título Principal -->
+        <h1 class="text-2xl sm:text-4xl lg:text-[2.65rem] font-extrabold text-[#1B5E20] tracking-tight leading-tight mb-4">
+          PDV Limonada — Automação de Pedidos e Comandas
+        </h1>
 
-        <form id="form-pedido">
-          <div class="campo">
-            <label for="cliente">Nome e Sobrenome do Cliente</label>
-            <input type="text" id="cliente" placeholder="Ex.: Maria Silva" required />
+        <!-- Explicação para os pais -->
+        <p class="text-sm sm:text-base lg:text-lg text-slate-700 leading-relaxed mb-8">
+          Este sistema foi desenvolvido para agilizar o atendimento em fila durante eventos escolares. Ao registrar o pedido do cliente na tela, os dados são gravados automaticamente em uma planilha na nuvem, gerando na hora um arquivo PDF diagramado que aciona a impressão imediata da comanda em duas vias: uma para a <strong>Produção</strong> e outra para o <strong>Cliente</strong>.
+        </p>
+      </div>
+
+      <!-- Indicador Visual das 3 Etapas do Fluxo -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
+        <!-- Etapa 1 -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-[#DCE7D3] shadow-sm flex items-start gap-3.5 relative">
+          <div class="w-10 h-10 rounded-xl bg-[#FFF9C4] border border-[#FBC02D] text-[#1B5E20] font-extrabold flex items-center justify-center shrink-0 text-sm">
+            1
+          </div>
+          <div>
+            <h2 class="font-bold text-[#1B5E20] text-sm sm:text-base">1. Registro no Formulário</h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">O educando anota o nome, tipo, sabor e complementos do cliente na fila.</p>
+          </div>
+        </div>
+
+        <!-- Etapa 2 -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-[#DCE7D3] shadow-sm flex items-start gap-3.5 relative">
+          <div class="w-10 h-10 rounded-xl bg-[#FFF9C4] border border-[#FBC02D] text-[#1B5E20] font-extrabold flex items-center justify-center shrink-0 text-sm">
+            2
+          </div>
+          <div>
+            <h2 class="font-bold text-[#1B5E20] text-sm sm:text-base">2. Planilha &amp; PDF na Nuvem</h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">O pedido entra na aba <em>Entregas</em> e o modelo de comanda é montado em PDF.</p>
+          </div>
+        </div>
+
+        <!-- Etapa 3 -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-[#DCE7D3] shadow-sm flex items-start gap-3.5">
+          <div class="w-10 h-10 rounded-xl bg-[#E8F5E9] border border-[#A5D6A7] text-[#1B5E20] font-extrabold flex items-center justify-center shrink-0 text-sm">
+            3
+          </div>
+          <div>
+            <h2 class="font-bold text-[#1B5E20] text-sm sm:text-base">3. Impressão Automática</h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Sem cliques extras, a impressora emite a folha com as 2 vias prontas para corte.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Área Principal Interativa (2 Colunas Desktop / Empilhada Mobile) -->
+  <main id="simulador" class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-[#2E7D32]">Demonstração Interativa</span>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-[#1B5E20]">Teste o Atendimento ao Vivo</h2>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-600">
+        Preencha um pedido simulado ao lado e veja a comanda e a planilha atualizarem na hora.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+      <!-- COLUNA ESQUERDA: Formulário de Pedido (Simulador do Atendente) -->
+      <section aria-labelledby="titulo-formulario" class="lg:col-span-7 bg-white rounded-3xl border border-[#DCE7D3] shadow-sm p-5 sm:p-7">
+        <div class="flex items-center justify-between pb-4 mb-5 border-b border-slate-100">
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-xl bg-[#E8F5E9] text-[#1B5E20] flex items-center justify-center">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="16" rx="2"/>
+                <path d="M7 8h10M7 12h6M7 16h4"/>
+              </svg>
+            </span>
+            <div>
+              <h3 id="titulo-formulario" class="font-bold text-[#1B5E20] text-base sm:text-lg">Formulário de Pedido</h3>
+              <p class="text-xs text-slate-500">Tela utilizada pelo educando no computador do balcão</p>
+            </div>
+          </div>
+          <span id="badge-proximo-pedido" class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-[#FFF9C4] text-[#1B5E20] border border-[#FBC02D]">
+            Próximo: #103
+          </span>
+        </div>
+
+        <form id="pedido-form" novalidate class="space-y-6">
+          <!-- Campo: Nome e Sobrenome -->
+          <div>
+            <label for="cliente-nome" class="block text-sm font-bold text-[#1B5E20] mb-1.5">
+              Nome e Sobrenome <span class="text-red-600">*</span>
+            </label>
+            <input
+              type="text"
+              id="cliente-nome"
+              name="cliente-nome"
+              required
+              autocomplete="off"
+              placeholder="Ex.: Ana Souza"
+              class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-[#FAFDF6] text-slate-900 placeholder:text-slate-400 text-sm sm:text-base font-medium focus:outline-none focus:ring-2 focus:ring-[#2E7D32] focus:border-[#2E7D32] focus:bg-white transition-all"
+            />
+            <p id="erro-nome" class="hidden mt-1.5 text-xs font-semibold text-red-600 flex items-center gap-1">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+              </svg>
+              <span>Por favor, digite o nome e sobrenome do cliente antes de finalizar.</span>
+            </p>
           </div>
 
-          <div class="campo">
-            <label for="tipo">Tipo</label>
-            <select id="tipo">
-              <option value="1|Casquinha em cone">Casquinha em cone</option>
-              <option value="2|Copo 200ml">Copo 200ml</option>
-              <option value="3|Copo 300ml">Copo 300ml</option>
-              <option value="4|Cascão">Cascão</option>
-            </select>
-          </div>
+          <!-- Seleção visual de Tipo (Cards Clicáveis) -->
+          <div>
+            <span class="block text-sm font-bold text-[#1B5E20] mb-2">Tipo de Recipiente</span>
+            <div id="grupo-tipo" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" role="radiogroup" aria-label="Tipo de Recipiente">
+              <!-- Card 1: Casquinha em cone -->
+              <button
+                type="button"
+                data-tipo="Casquinha em cone"
+                class="tipo-card selected-tipo group flex sm:flex-col items-center sm:text-center gap-3 sm:gap-2 p-3.5 rounded-2xl border-2 border-[#1B5E20] bg-[#FFF9C4]/70 text-[#1B5E20] font-bold text-sm transition-all cursor-pointer shadow-xs"
+              >
+                <span class="w-9 h-9 rounded-xl bg-white border border-[#FBC02D] flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5 text-[#1B5E20]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M7 10l5 11 5-11"/>
+                    <path d="M6 10a6 6 0 0112 0H6z"/>
+                  </svg>
+                </span>
+                <span class="leading-tight">Casquinha em cone</span>
+              </button>
 
-          <div class="campo">
-            <label for="sabor">Sabor</label>
-            <select id="sabor">
-              <option value="1|Limonada Suíça">Limonada Suíça</option>
-              <option value="2|Chocolate">Chocolate</option>
-              <option value="3|Morango">Morango</option>
-              <option value="4|Flocos">Flocos</option>
-              <option value="5|Creme">Creme</option>
-            </select>
-          </div>
+              <!-- Card 2: Casquinha cestinho -->
+              <button
+                type="button"
+                data-tipo="Casquinha cestinho"
+                class="tipo-card group flex sm:flex-col items-center sm:text-center gap-3 sm:gap-2 p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-[#2E7D32]/50 hover:bg-[#FAFDF6] text-slate-700 font-semibold text-sm transition-all cursor-pointer"
+              >
+                <span class="w-9 h-9 rounded-xl bg-[#FAFDF6] border border-slate-200 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5 text-[#2E7D32]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M5 11h14l-2 8H7l-2-8z"/>
+                    <path d="M7 11a5 5 0 0110 0"/>
+                  </svg>
+                </span>
+                <span class="leading-tight">Casquinha cestinho</span>
+              </button>
 
-          <div class="campo">
-            <label>Complementos</label>
-            <div class="opcoes-grid">
-              <label class="chip-check"><input type="checkbox" name="comp" value="Granulado" /> Granulado</label>
-              <label class="chip-check"><input type="checkbox" name="comp" value="Calda de Chocolate" /> Calda Chocolate</label>
-              <label class="chip-check"><input type="checkbox" name="comp" value="Leite Condensado" /> Leite Condensado</label>
-              <label class="chip-check"><input type="checkbox" name="comp" value="Paçoca" /> Paçoca</label>
+              <!-- Card 3: Sorvete no copo -->
+              <button
+                type="button"
+                data-tipo="Sorvete no copo"
+                class="tipo-card group flex sm:flex-col items-center sm:text-center gap-3 sm:gap-2 p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-[#2E7D32]/50 hover:bg-[#FAFDF6] text-slate-700 font-semibold text-sm transition-all cursor-pointer"
+              >
+                <span class="w-9 h-9 rounded-xl bg-[#FAFDF6] border border-slate-200 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5 text-[#2E7D32]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M6 9h12l-1.5 11h-9L6 9z"/>
+                    <path d="M8 9a4 4 0 018 0"/>
+                    <path d="M15 4l2-1"/>
+                  </svg>
+                </span>
+                <span class="leading-tight">Sorvete no copo</span>
+              </button>
             </div>
           </div>
 
-          <button type="submit" class="btn-principal">Finalizar Pedido e Gerar Comanda</button>
-          <div id="status-msg" class="status-msg"></div>
+          <!-- Seleção visual de Sabor (Cards Clicáveis com Bolinha de Cor) -->
+          <div>
+            <span class="block text-sm font-bold text-[#1B5E20] mb-2">Sabor</span>
+            <div id="grupo-sabor" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5" role="radiogroup" aria-label="Sabor">
+              <!-- Limão (Padrão selecionado) -->
+              <button
+                type="button"
+                data-sabor="Limão"
+                class="sabor-card flex items-center gap-2.5 p-3 rounded-xl border-2 border-[#1B5E20] bg-[#FFF9C4]/70 text-[#1B5E20] font-bold text-sm transition-all cursor-pointer"
+              >
+                <span class="w-4 h-4 rounded-full bg-[#8BC34A] ring-2 ring-[#33691E]/30 shrink-0"></span>
+                <span>Limão</span>
+              </button>
+
+              <!-- Morango -->
+              <button
+                type="button"
+                data-sabor="Morango"
+                class="sabor-card flex items-center gap-2.5 p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-[#2E7D32]/50 hover:bg-[#FAFDF6] text-slate-700 font-semibold text-sm transition-all cursor-pointer"
+              >
+                <span class="w-4 h-4 rounded-full bg-[#EC407A] ring-2 ring-[#AD1457]/25 shrink-0"></span>
+                <span>Morango</span>
+              </button>
+
+              <!-- Flocos -->
+              <button
+                type="button"
+                data-sabor="Flocos"
+                class="sabor-card flex items-center gap-2.5 p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-[#2E7D32]/50 hover:bg-[#FAFDF6] text-slate-700 font-semibold text-sm transition-all cursor-pointer"
+              >
+                <span class="w-4 h-4 rounded-full bg-slate-100 border border-slate-400 relative overflow-hidden shrink-0">
+                  <span class="w-1 h-1 bg-[#4E342E] rounded-full absolute top-1 left-1"></span>
+                  <span class="w-1 h-1 bg-[#4E342E] rounded-full absolute bottom-1 right-1"></span>
+                </span>
+                <span>Flocos</span>
+              </button>
+
+              <!-- Chocolate -->
+              <button
+                type="button"
+                data-sabor="Chocolate"
+                class="sabor-card flex items-center gap-2.5 p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-[#2E7D32]/50 hover:bg-[#FAFDF6] text-slate-700 font-semibold text-sm transition-all cursor-pointer"
+              >
+                <span class="w-4 h-4 rounded-full bg-[#5D4037] ring-2 ring-[#3E2723]/25 shrink-0"></span>
+                <span>Chocolate</span>
+              </button>
+
+              <!-- Creme -->
+              <button
+                type="button"
+                data-sabor="Creme"
+                class="sabor-card flex items-center gap-2.5 p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-[#2E7D32]/50 hover:bg-[#FAFDF6] text-slate-700 font-semibold text-sm transition-all cursor-pointer"
+              >
+                <span class="w-4 h-4 rounded-full bg-[#FFF176] border border-[#FBC02D] shrink-0"></span>
+                <span>Creme</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Seleção de Complementos (Chips Clicáveis de Múltipla Escolha + Observação) -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-sm font-bold text-[#1B5E20]">Complementos</span>
+              <span class="text-xs text-slate-500">Toque para marcar um ou mais</span>
+            </div>
+
+            <div id="grupo-complementos" class="flex flex-wrap gap-2 mb-3">
+              <button type="button" data-comp="Calda de Chocolate" class="comp-chip px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold border border-slate-300 bg-white text-slate-700 hover:border-[#2E7D32] transition-all cursor-pointer">
+                + Calda de Chocolate
+              </button>
+              <button type="button" data-comp="Calda de Morango" class="comp-chip px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold border border-slate-300 bg-white text-slate-700 hover:border-[#2E7D32] transition-all cursor-pointer">
+                + Calda de Morango
+              </button>
+              <button type="button" data-comp="Granulado" class="comp-chip px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold border border-slate-300 bg-white text-slate-700 hover:border-[#2E7D32] transition-all cursor-pointer">
+                + Granulado
+              </button>
+              <button type="button" data-comp="Paçoca" class="comp-chip px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold border border-slate-300 bg-white text-slate-700 hover:border-[#2E7D32] transition-all cursor-pointer">
+                + Paçoca
+              </button>
+              <button type="button" data-comp="Leite Condensado" class="comp-chip px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold border border-slate-300 bg-white text-slate-700 hover:border-[#2E7D32] transition-all cursor-pointer">
+                + Leite Condensado
+              </button>
+              <button type="button" data-comp="Sem complementos" id="chip-sem-comp" class="comp-chip px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold border border-[#1B5E20] bg-[#E8F5E9] text-[#1B5E20] transition-all cursor-pointer">
+                ✓ Sem complementos
+              </button>
+            </div>
+
+            <!-- Campo de texto opcional para observação -->
+            <input
+              type="text"
+              id="obs-complementos"
+              placeholder="Observação opcional (ex.: pouca calda, guardanapo extra...)"
+              autocomplete="off"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-[#FAFDF6] text-slate-800 placeholder:text-slate-400 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#2E7D32] focus:bg-white transition-all"
+            />
+          </div>
+
+          <!-- Botão Principal Verde -->
+          <div class="pt-1">
+            <button
+              type="submit"
+              id="btn-finalizar"
+              class="w-full py-3.5 px-6 rounded-2xl bg-[#1B5E20] hover:bg-[#2E7D32] active:scale-[0.99] text-white font-extrabold text-sm sm:text-base shadow-md shadow-[#1B5E20]/20 flex items-center justify-center gap-2.5 transition-all cursor-pointer"
+            >
+              <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+              </svg>
+              <span>Finalizar Pedido e Gerar Comanda</span>
+            </button>
+          </div>
         </form>
-      </div>
+      </section>
 
-      <!-- Visualização da Comanda -->
-      <div class="painel">
-        <h2>Comanda Gerada (2 Vias A4)</h2>
-        <p class="subtitulo">Modelo configurado para corte ao meio no balcão:</p>
-
-        <div id="area-comanda" class="comanda-wrapper">
-          <div class="via">
-            <div class="via-topo">
-              <strong>LIMONADA</strong>
-              <span>COMANDA DE PEDIDO</span>
+      <!-- COLUNA DIREITA: Visualização da Comanda (Idêntica ao modelo A4 do evento) -->
+      <aside aria-labelledby="titulo-comanda" class="lg:col-span-5 space-y-4">
+        <!-- Barra de Status Animada -->
+        <div class="bg-white rounded-2xl border border-[#DCE7D3] p-4 shadow-xs">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2">
+              <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-[#FBC02D]"></span>
+              <span id="status-texto" class="text-xs sm:text-sm font-bold text-[#1B5E20]">
+                Pré-visualização da comanda em tempo real
+              </span>
             </div>
-            <div class="pedido-num">PEDIDO Nº <span class="v-id">102</span></div>
-            <div class="linha-dado">Cliente: <strong class="v-cliente">Lucas Pereira</strong></div>
-            <div class="divisor-via"></div>
-            <div class="linha-dado">Tipo: <strong class="v-tipo">Copo 200ml</strong></div>
-            <div class="linha-dado">Sabor: <strong class="v-sabor">Limonada Suíça</strong></div>
-            <div class="linha-dado">Complementos: <strong class="v-comp">Leite Condensado</strong></div>
-            <div class="rodape-via">Via 1 • Produção</div>
+            <span id="status-etapa" class="font-mono text-[11px] font-bold text-slate-500">
+              PRONTO
+            </span>
           </div>
-
-          <div class="corte-linha"><span>✂ recorte aqui</span></div>
-
-          <div class="via">
-            <div class="via-topo">
-              <strong>LIMONADA</strong>
-              <span>COMANDA DE PEDIDO</span>
-            </div>
-            <div class="pedido-num">PEDIDO Nº <span class="v-id">102</span></div>
-            <div class="linha-dado">Cliente: <strong class="v-cliente">Lucas Pereira</strong></div>
-            <div class="divisor-via"></div>
-            <div class="linha-dado">Tipo: <strong class="v-tipo">Copo 200ml</strong></div>
-            <div class="linha-dado">Sabor: <strong class="v-sabor">Limonada Suíça</strong></div>
-            <div class="linha-dado">Complementos: <strong class="v-comp">Leite Condensado</strong></div>
-            <div class="rodape-via">Via 2 • Cliente</div>
+          <!-- Trilha de Progresso -->
+          <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+            <div id="status-barra" class="h-full w-0 bg-[#2E7D32] rounded-full transition-all duration-500"></div>
           </div>
         </div>
 
-        <button type="button" class="btn-secundario" onclick="window.print()">Imprimir Comanda de Teste</button>
-      </div>
-    </section>
+        <!-- Visualização Fiel do Papel (Borda Tracejada Cinza #9E9E9E + 2 Vias Empilhadas) -->
+        <div
+          id="printable-receipt"
+          class="bg-white rounded-xl p-3 sm:p-4 shadow-md"
+          style="border: 2px dashed #9E9E9E;"
+        >
+          <!-- VIA 1 • PRODUÇÃO -->
+          <div class="border border-slate-300 rounded-lg overflow-hidden bg-white">
+            <!-- Cabeçalho Amarelo-Limão (#FFF9C4) -->
+            <div class="bg-[#FFF9C4] px-4 py-2.5 border-b border-slate-300 flex items-center justify-between">
+              <span class="font-extrabold text-[#1B5E20] tracking-wide text-base sm:text-lg">LIMONADA</span>
+              <span class="text-[11px] sm:text-xs font-extrabold text-slate-800 uppercase tracking-wider">COMANDA DE PEDIDO</span>
+            </div>
 
-    <!-- Simulação da Planilha Google Sheets -->
-    <section class="painel">
-      <div class="tabela-header">
-        <div>
-          <h2>Planilha em Tempo Real (Aba: Entregas)</h2>
-          <p class="subtitulo" style="margin-bottom:0;">Representação da estrutura no Google Sheets com tradução automática das referências:</p>
+            <!-- Corpo da Via 1 -->
+            <div class="p-4 text-slate-900 space-y-2 text-xs sm:text-sm">
+              <div class="font-extrabold text-[#1B5E20] text-sm sm:text-base tracking-tight">
+                PEDIDO Nº <span class="receipt-num font-mono">103</span>
+              </div>
+
+              <div>
+                <span class="text-slate-600">Cliente:</span>
+                <strong class="receipt-cliente font-bold text-slate-950">Ana Souza (exemplo)</strong>
+              </div>
+
+              <!-- Linha Pontilhada Divisória -->
+              <div class="border-b-2 border-dotted border-slate-400 my-2"></div>
+
+              <div>
+                <span class="text-slate-600">Tipo:</span>
+                <strong class="receipt-tipo font-bold text-slate-950">Casquinha em cone</strong>
+              </div>
+
+              <div>
+                <span class="text-slate-600">Sabor:</span>
+                <strong class="receipt-sabor font-bold text-slate-950">Limão</strong>
+              </div>
+
+              <div>
+                <span class="text-slate-600">Complementos:</span>
+                <strong class="receipt-comp font-bold text-slate-950">Nenhum</strong>
+              </div>
+
+              <!-- Rodapé em itálico à direita -->
+              <div class="pt-2 text-right">
+                <span class="italic text-[11px] sm:text-xs text-slate-600 font-medium">Via 1 • Produção</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Linha de Corte entre as Vias -->
+          <div class="my-3 flex items-center gap-2 text-slate-400 select-none">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="6" cy="6" r="3"/>
+              <circle cx="6" cy="18" r="3"/>
+              <line x1="20" y1="4" x2="8.12" y2="15.88"/>
+              <line x1="14.47" y1="14.48" x2="20" y2="20"/>
+              <line x1="8.12" y1="8.12" x2="12" y2="12"/>
+            </svg>
+            <div class="flex-1 border-b border-dashed border-slate-400"></div>
+            <span class="text-[10px] uppercase tracking-widest font-semibold">Corte aqui</span>
+            <div class="flex-1 border-b border-dashed border-slate-400"></div>
+          </div>
+
+          <!-- VIA 2 • CLIENTE -->
+          <div class="border border-slate-300 rounded-lg overflow-hidden bg-white">
+            <!-- Cabeçalho Amarelo-Limão (#FFF9C4) -->
+            <div class="bg-[#FFF9C4] px-4 py-2.5 border-b border-slate-300 flex items-center justify-between">
+              <span class="font-extrabold text-[#1B5E20] tracking-wide text-base sm:text-lg">LIMONADA</span>
+              <span class="text-[11px] sm:text-xs font-extrabold text-slate-800 uppercase tracking-wider">COMANDA DE PEDIDO</span>
+            </div>
+
+            <!-- Corpo da Via 2 -->
+            <div class="p-4 text-slate-900 space-y-2 text-xs sm:text-sm">
+              <div class="font-extrabold text-[#1B5E20] text-sm sm:text-base tracking-tight">
+                PEDIDO Nº <span class="receipt-num font-mono">103</span>
+              </div>
+
+              <div>
+                <span class="text-slate-600">Cliente:</span>
+                <strong class="receipt-cliente font-bold text-slate-950">Ana Souza (exemplo)</strong>
+              </div>
+
+              <!-- Linha Pontilhada Divisória -->
+              <div class="border-b-2 border-dotted border-slate-400 my-2"></div>
+
+              <div>
+                <span class="text-slate-600">Tipo:</span>
+                <strong class="receipt-tipo font-bold text-slate-950">Casquinha em cone</strong>
+              </div>
+
+              <div>
+                <span class="text-slate-600">Sabor:</span>
+                <strong class="receipt-sabor font-bold text-slate-950">Limão</strong>
+              </div>
+
+              <div>
+                <span class="text-slate-600">Complementos:</span>
+                <strong class="receipt-comp font-bold text-slate-950">Nenhum</strong>
+              </div>
+
+              <!-- Rodapé em itálico à direita -->
+              <div class="pt-2 text-right">
+                <span class="italic text-[11px] sm:text-xs text-slate-600 font-medium">Via 2 • Cliente</span>
+              </div>
+            </div>
+          </div>
         </div>
-        <button type="button" class="btn-reset" id="btn-reset">Restaurar exemplos</button>
-      </div>
 
-      <div class="tabela-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th>ID_Entrega</th>
-              <th>Hora</th>
-              <th>Nome_Sobrenome</th>
-              <th>Tipo (Ref)</th>
-              <th>Sabor (Ref)</th>
-              <th>Nome_tipo</th>
-              <th>Nome_Sabor</th>
-              <th>Complementos</th>
-            </tr>
-          </thead>
-          <tbody id="tabela-corpo"></tbody>
-        </table>
-      </div>
-    </section>
+        <!-- Botões Secundários: Imprimir Comanda & Novo Pedido -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            id="btn-imprimir"
+            class="py-2.5 px-4 rounded-xl bg-white hover:bg-[#FFF9C4] text-[#1B5E20] font-bold text-xs sm:text-sm border border-[#DCE7D3] shadow-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
+          >
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9 6 2 18 2 18 9"/>
+              <path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/>
+              <rect x="6" y="14" width="12" height="8"/>
+            </svg>
+            <span>Imprimir Comanda</span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-novo-pedido"
+            class="py-2.5 px-4 rounded-xl bg-[#E8F5E9] hover:bg-[#C8E6C9] text-[#1B5E20] font-bold text-xs sm:text-sm border border-[#C8E6C9] flex items-center justify-center gap-2 transition-colors cursor-pointer"
+          >
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+            </svg>
+            <span>Limpar / Novo Pedido</span>
+          </button>
+        </div>
+      </aside>
+    </div>
   </main>
 
-  <footer>
-    Projeto desenvolvido nas oficinas de Informática Educativa • Demonstração pública de portfólio
+  <!-- 3. Seção Inferior — Simulação da Planilha de Controle ("Aba Entregas") -->
+  <section id="planilha" class="max-w-6xl mx-auto px-4 sm:px-6 pb-14">
+    <div class="bg-white rounded-3xl border border-[#DCE7D3] shadow-sm overflow-hidden">
+      <!-- Barra Superior Estilo Planilha na Nuvem -->
+      <div class="bg-[#FAFDF6] px-4 sm:px-6 py-4 border-b border-[#DCE7D3] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-[#1B5E20] text-white flex items-center justify-center shrink-0 shadow-xs">
+            <!-- Ícone SVG de Planilha -->
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2"/>
+              <path d="M3 9h18M3 15h18M9 3v18"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="font-extrabold text-[#1B5E20] text-base sm:text-lg">Planilha de Controle na Nuvem</h2>
+              <span class="px-2.5 py-0.5 rounded-md bg-[#E8F5E9] text-[#1B5E20] border border-[#C8E6C9] font-mono text-xs font-bold">
+                Aba: Entregas
+              </span>
+            </div>
+            <p class="text-xs text-slate-600 mt-0.5">
+              Cada pedido finalizado acima aparece automaticamente no topo desta tabela com as referências já traduzidas.
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 self-start sm:self-center">
+          <span id="contador-registros" class="text-xs font-semibold text-slate-500 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200">
+            2 registros
+          </span>
+          <button
+            type="button"
+            id="btn-restaurar"
+            class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-[#1B5E20] hover:bg-[#FFF9C4] border border-slate-200 transition-colors cursor-pointer"
+          >
+            Restaurar exemplos
+          </button>
+        </div>
+      </div>
+
+      <!-- Notificação discreta ao restaurar ou registrar -->
+      <div id="toast-planilha" class="hidden bg-[#FFF9C4] text-[#1B5E20] text-xs font-bold px-6 py-2 border-b border-[#FBC02D] flex items-center justify-between">
+        <span id="toast-planilha-texto">Planilha restaurada para os pedidos iniciais de demonstração.</span>
+        <button type="button" id="btn-fechar-toast" class="underline ml-4 cursor-pointer">Fechar</button>
+      </div>
+
+      <!-- Tabela Responsiva com Estilo Planilha -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[680px]">
+          <thead>
+            <tr class="bg-[#1B5E20] text-white text-xs font-mono tracking-wide">
+              <th class="py-3 px-3 text-center w-10 border-r border-[#2E7D32] text-white/70">#</th>
+              <th class="py-3 px-4 border-r border-[#2E7D32]">ID_Entrega</th>
+              <th class="py-3 px-4 border-r border-[#2E7D32]">Hora</th>
+              <th class="py-3 px-4 border-r border-[#2E7D32]">Nome_Sobrenome</th>
+              <th class="py-3 px-4 border-r border-[#2E7D32]">Tipo</th>
+              <th class="py-3 px-4 border-r border-[#2E7D32]">Sabor</th>
+              <th class="py-3 px-4">Complementos</th>
+            </tr>
+          </thead>
+          <tbody id="tabela-entregas-body" class="divide-y divide-slate-200 text-xs sm:text-sm text-slate-800">
+            <!-- Linhas preenchidas via JavaScript -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Rodapé estilo aba inferior do Google Sheets -->
+      <div class="bg-[#FAFDF6] px-4 py-2 border-t border-[#DCE7D3] flex items-center gap-2 text-xs">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-t-lg bg-white border border-b-0 border-[#DCE7D3] font-bold text-[#1B5E20] shadow-2xs">
+          <span class="w-2 h-2 rounded-full bg-[#2E7D32]"></span>
+          Entregas
+        </span>
+        <span class="px-2.5 py-1 text-slate-400 font-medium">Tipo</span>
+        <span class="px-2.5 py-1 text-slate-400 font-medium">Sabores</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Rodapé Institucional do Portfólio -->
+  <footer class="border-t border-[#DCE7D3] bg-white py-6">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <div class="flex items-center gap-2 font-semibold text-[#1B5E20]">
+        <span>PDV Limonada</span>
+        <span>•</span>
+        <span>Demonstração de Portfólio Educacional</span>
+      </div>
+      <p>Simulação interativa sem gravação de dados pessoais reais.</p>
+    </div>
   </footer>
 
+  <!-- Lógica Interativa da Página -->
   <script>
-    const exemplosIniciais = [
-      {
-        id: 102,
-        hora: "09:15:20",
-        cliente: "Lucas Pereira",
-        tipoId: "2",
-        saborId: "1",
-        tipoNome: "Copo 200ml",
-        saborNome: "Limonada Suíça",
-        complementos: "Leite Condensado"
-      },
-      {
-        id: 101,
-        hora: "09:12:04",
-        cliente: "Ana Clara Souza",
-        tipoId: "1",
-        saborId: "2",
-        tipoNome: "Casquinha em cone",
-        saborNome: "Chocolate",
-        complementos: "Granulado, Calda de Chocolate"
-      }
-    ];
-
-    let pedidos = [...exemplosIniciais];
-    let proximoId = 103;
-
-    function atualizarComanda(pedido) {
-      document.querySelectorAll(".v-id").forEach(el => el.textContent = pedido.id);
-      document.querySelectorAll(".v-cliente").forEach(el => el.textContent = pedido.cliente);
-      document.querySelectorAll(".v-tipo").forEach(el => el.textContent = pedido.tipoNome);
-      document.querySelectorAll(".v-sabor").forEach(el => el.textContent = pedido.saborNome);
-      document.querySelectorAll(".v-comp").forEach(el => el.textContent = pedido.complementos);
-    }
-
-    function renderizarTabela(destacarPrimeiro = false) {
-      const tbody = document.getElementById("tabela-corpo");
-      tbody.innerHTML = "";
-      pedidos.forEach((p, index) => {
-        const tr = document.createElement("tr");
-        if (destacarPrimeiro && index === 0) {
-          tr.className = "novo-registro";
+    (function () {
+      // Estado inicial da aplicação
+      const PEDIDOS_INICIAIS = [
+        {
+          id: 102,
+          hora: '09:16',
+          cliente: 'Mariana Costa',
+          tipo: 'Sorvete no copo',
+          sabor: 'Morango',
+          complementos: 'Calda de Chocolate, Granulado'
+        },
+        {
+          id: 101,
+          hora: '09:14',
+          cliente: 'Lucas Oliveira',
+          tipo: 'Casquinha em cone',
+          sabor: 'Limão',
+          complementos: 'Leite Condensado'
         }
-        tr.innerHTML = `
-          <td><strong>${p.id}</strong></td>
-          <td>${p.hora}</td>
-          <td>${p.cliente}</td>
-          <td>${p.tipoId}</td>
-          <td>${p.saborId}</td>
-          <td>${p.tipoNome}</td>
-          <td>${p.saborNome}</td>
-          <td>${p.complementos}</td>
-        `;
-        tbody.appendChild(tr);
+      ];
+
+      let pedidos = JSON.parse(JSON.stringify(PEDIDOS_INICIAIS));
+      let proximoNumero = 103;
+      let numeroExibidoNaComanda = 103;
+      let pedidoAtualJaFinalizado = false;
+
+      let tipoSelecionado = 'Casquinha em cone';
+      let saborSelecionado = 'Limão';
+      let complementosSelecionados = []; // Vazio significa "Sem complementos"
+      let timersPipeline = [];
+
+      // Referências do DOM
+      const form = document.getElementById('pedido-form');
+      const inputNome = document.getElementById('cliente-nome');
+      const erroNome = document.getElementById('erro-nome');
+      const inputObs = document.getElementById('obs-complementos');
+      const badgeProximo = document.getElementById('badge-proximo-pedido');
+
+      const tipoCards = document.querySelectorAll('.tipo-card');
+      const saborCards = document.querySelectorAll('.sabor-card');
+      const compChips = document.querySelectorAll('.comp-chip');
+      const chipSemComp = document.getElementById('chip-sem-comp');
+
+      // Elementos das duas vias da comanda
+      const receiptNums = document.querySelectorAll('.receipt-num');
+      const receiptClientes = document.querySelectorAll('.receipt-cliente');
+      const receiptTipos = document.querySelectorAll('.receipt-tipo');
+      const receiptSabores = document.querySelectorAll('.receipt-sabor');
+      const receiptComps = document.querySelectorAll('.receipt-comp');
+      const printableReceipt = document.getElementById('printable-receipt');
+
+      // Elementos da barra de status
+      const statusDot = document.getElementById('status-dot');
+      const statusTexto = document.getElementById('status-texto');
+      const statusEtapa = document.getElementById('status-etapa');
+      const statusBarra = document.getElementById('status-barra');
+
+      // Elementos da planilha
+      const tabelaBody = document.getElementById('tabela-entregas-body');
+      const contadorRegistros = document.getElementById('contador-registros');
+      const btnRestaurar = document.getElementById('btn-restaurar');
+      const toastPlanilha = document.getElementById('toast-planilha');
+      const toastPlanilhaTexto = document.getElementById('toast-planilha-texto');
+      const btnFecharToast = document.getElementById('btn-fechar-toast');
+
+      // Botões auxiliares
+      const btnImprimir = document.getElementById('btn-imprimir');
+      const btnNovoPedido = document.getElementById('btn-novo-pedido');
+
+      // Formata a string final de complementos (chips + observação opcional)
+      function obterTextoComplementos() {
+        const lista = [...complementosSelecionados];
+        const obs = inputObs.value.trim();
+        if (obs) {
+          lista.push(obs);
+        }
+        return lista.length > 0 ? lista.join(', ') : 'Nenhum';
+      }
+
+      // Atualiza as duas vias da comanda simultaneamente
+      function atualizarVisualizacaoComanda(forcarProximoNumero = false) {
+        if (forcarProximoNumero && pedidoAtualJaFinalizado) {
+          pedidoAtualJaFinalizado = false;
+          numeroExibidoNaComanda = proximoNumero;
+          resetarBarraStatus();
+        }
+
+        const nomeDigitado = inputNome.value.trim();
+        const nomeExibicao = nomeDigitado || 'Ana Souza (exemplo)';
+        const compExibicao = obterTextoComplementos();
+
+        receiptNums.forEach(el => { el.textContent = numeroExibidoNaComanda; });
+        receiptClientes.forEach(el => { el.textContent = nomeExibicao; });
+        receiptTipos.forEach(el => { el.textContent = tipoSelecionado; });
+        receiptSabores.forEach(el => { el.textContent = saborSelecionado; });
+        receiptComps.forEach(el => { el.textContent = compExibicao; });
+      }
+
+      // Reseta a barra de status para o modo pré-visualização
+      function resetarBarraStatus() {
+        timersPipeline.forEach(id => clearTimeout(id));
+        timersPipeline = [];
+        statusDot.className = 'w-2.5 h-2.5 rounded-full bg-[#FBC02D]';
+        statusTexto.textContent = 'Pré-visualização da comanda em tempo real';
+        statusEtapa.textContent = 'PRONTO';
+        statusBarra.style.width = '0%';
+      }
+
+      // Executa a animação das 3 etapas da automação ao finalizar pedido
+      function animarPipelineImpressao(numeroGerado) {
+        timersPipeline.forEach(id => clearTimeout(id));
+        timersPipeline = [];
+
+        // Etapa 1: Gravando na planilha
+        statusDot.className = 'w-2.5 h-2.5 rounded-full bg-[#FBC02D] animate-ping';
+        statusTexto.textContent = `Gravando pedido #${numeroGerado} na planilha...`;
+        statusEtapa.textContent = '1/3 PLANILHA';
+        statusBarra.style.width = '35%';
+
+        // Etapa 2: Gerando PDF
+        const t1 = setTimeout(() => {
+          statusTexto.textContent = 'Gerando PDF em 2 vias (Produção e Cliente)...';
+          statusEtapa.textContent = '2/3 PDF';
+          statusBarra.style.width = '72%';
+        }, 650);
+
+        // Etapa 3: Comanda pronta para impressão
+        const t2 = setTimeout(() => {
+          statusDot.className = 'w-2.5 h-2.5 rounded-full bg-[#2E7D32]';
+          statusTexto.textContent = `Comanda #${numeroGerado} pronta para impressão!`;
+          statusEtapa.textContent = '3/3 CONCLUÍDO';
+          statusBarra.style.width = '100%';
+
+          printableReceipt.classList.remove('animate-receipt-ready');
+          void printableReceipt.offsetWidth; // força reflow
+          printableReceipt.classList.add('animate-receipt-ready');
+        }, 1300);
+
+        timersPipeline.push(t1, t2);
+      }
+
+      // Renderiza a tabela estilo Google Sheets ("Aba Entregas")
+      function renderizarPlanilha(destacarPrimeiro = false) {
+        tabelaBody.innerHTML = '';
+
+        pedidos.forEach((item, index) => {
+          const tr = document.createElement('tr');
+          tr.className = index === 0 && destacarPrimeiro
+            ? 'animate-new-row font-medium'
+            : 'bg-white hover:bg-[#FAFDF6] transition-colors';
+
+          tr.innerHTML = `
+            <td class="py-2.5 px-3 text-center font-mono text-xs text-slate-400 bg-slate-50/70 border-r border-slate-200 select-none">${index + 2}</td>
+            <td class="py-2.5 px-4 font-mono font-bold text-[#1B5E20] border-r border-slate-200">#${item.id}</td>
+            <td class="py-2.5 px-4 font-mono text-slate-600 border-r border-slate-200">${item.hora}</td>
+            <td class="py-2.5 px-4 font-semibold text-slate-900 border-r border-slate-200">${escaparHTML(item.cliente)}</td>
+            <td class="py-2.5 px-4 text-slate-700 border-r border-slate-200">${escaparHTML(item.tipo)}</td>
+            <td class="py-2.5 px-4 text-slate-700 border-r border-slate-200">${escaparHTML(item.sabor)}</td>
+            <td class="py-2.5 px-4 text-slate-600">${escaparHTML(item.complementos)}</td>
+          `;
+          tabelaBody.appendChild(tr);
+        });
+
+        const total = pedidos.length;
+        contadorRegistros.textContent = total === 1 ? '1 registro' : `${total} registros`;
+        badgeProximo.textContent = `Próximo: #${proximoNumero}`;
+      }
+
+      // Previne injeção de HTML no texto digitado pelo visitante
+      function escaparHTML(texto) {
+        const div = document.createElement('div');
+        div.textContent = texto;
+        return div.innerHTML;
+      }
+
+      // Obtém hora atual formatada (HH:MM)
+      function obterHoraAtual() {
+        const agora = new Date();
+        const horas = String(agora.getHours()).padStart(2, '0');
+        const minutos = String(agora.getMinutes()).padStart(2, '0');
+        return `${horas}:${minutos}`;
+      }
+
+      // Seleção de Tipo
+      tipoCards.forEach(card => {
+        card.addEventListener('click', () => {
+          tipoSelecionado = card.dataset.tipo;
+
+          tipoCards.forEach(c => {
+            const ativo = c === card;
+            c.classList.toggle('border-[#1B5E20]', ativo);
+            c.classList.toggle('bg-[#FFF9C4]/70', ativo);
+            c.classList.toggle('text-[#1B5E20]', ativo);
+            c.classList.toggle('font-bold', ativo);
+
+            c.classList.toggle('border-slate-200', !ativo);
+            c.classList.toggle('bg-white', !ativo);
+            c.classList.toggle('text-slate-700', !ativo);
+            c.classList.toggle('font-semibold', !ativo);
+          });
+
+          atualizarVisualizacaoComanda(true);
+        });
       });
-    }
 
-    document.getElementById("form-pedido").addEventListener("submit", function (e) {
-      e.preventDefault();
+      // Seleção de Sabor
+      saborCards.forEach(card => {
+        card.addEventListener('click', () => {
+          saborSelecionado = card.dataset.sabor;
 
-      const clienteInput = document.getElementById("cliente");
-      const cliente = clienteInput.value.trim() || "Visitante";
-      const [tipoId, tipoNome] = document.getElementById("tipo").value.split("|");
-      const [saborId, saborNome] = document.getElementById("sabor").value.split("|");
+          saborCards.forEach(c => {
+            const ativo = c === card;
+            c.classList.toggle('border-[#1B5E20]', ativo);
+            c.classList.toggle('bg-[#FFF9C4]/70', ativo);
+            c.classList.toggle('text-[#1B5E20]', ativo);
+            c.classList.toggle('font-bold', ativo);
 
-      const marcados = Array.from(document.querySelectorAll('input[name="comp"]:checked'))
-        .map(cb => cb.value);
-      const complementos = marcados.length > 0 ? marcados.join(", ") : "Sem complementos";
+            c.classList.toggle('border-slate-200', !ativo);
+            c.classList.toggle('bg-white', !ativo);
+            c.classList.toggle('text-slate-700', !ativo);
+            c.classList.toggle('font-semibold', !ativo);
+          });
 
-      const agora = new Date();
-      const hora = agora.toTimeString().split(" ")[0];
+          atualizarVisualizacaoComanda(true);
+        });
+      });
 
-      const novoPedido = {
-        id: proximoId++,
-        hora,
-        cliente,
-        tipoId,
-        saborId,
-        tipoNome,
-        saborNome,
-        complementos
-      };
+      // Atualiza visual dos chips de complementos
+      function atualizarVisualChipsComplementos() {
+        const semNenhum = complementosSelecionados.length === 0;
 
-      pedidos.unshift(novoPedido);
-      atualizarComanda(novoPedido);
-      renderizarTabela(true);
+        compChips.forEach(chip => {
+          const valor = chip.dataset.comp;
+          if (valor === 'Sem complementos') {
+            chip.classList.toggle('border-[#1B5E20]', semNenhum);
+            chip.classList.toggle('bg-[#E8F5E9]', semNenhum);
+            chip.classList.toggle('text-[#1B5E20]', semNenhum);
+            chip.classList.toggle('font-bold', semNenhum);
 
-      const status = document.getElementById("status-msg");
-      status.textContent = `Pedido #${novoPedido.id} registrado na planilha e comanda gerada!`;
-      status.style.display = "block";
+            chip.classList.toggle('border-slate-300', !semNenhum);
+            chip.classList.toggle('bg-white', !semNenhum);
+            chip.classList.toggle('text-slate-600', !semNenhum);
+            chip.classList.toggle('font-semibold', !semNenhum);
+          } else {
+            const marcado = complementosSelecionados.includes(valor);
+            chip.classList.toggle('border-[#1B5E20]', marcado);
+            chip.classList.toggle('bg-[#FFF9C4]', marcado);
+            chip.classList.toggle('text-[#1B5E20]', marcado);
+            chip.classList.toggle('font-bold', marcado);
 
-      clienteInput.value = "";
-      document.querySelectorAll('input[name="comp"]').forEach(cb => cb.checked = false);
-    });
+            chip.classList.toggle('border-slate-300', !marcado);
+            chip.classList.toggle('bg-white', !marcado);
+            chip.classList.toggle('text-slate-700', !marcado);
+            chip.classList.toggle('font-semibold', !marcado);
+          }
+        });
+      }
 
-    document.getElementById("btn-reset").addEventListener("click", function () {
-      pedidos = [...exemplosIniciais];
-      proximoId = 103;
-      atualizarComanda(pedidos[0]);
-      renderizarTabela(false);
-      document.getElementById("status-msg").style.display = "none";
-    });
+      // Eventos dos chips de complementos
+      compChips.forEach(chip => {
+        chip.addEventListener('click', () => {
+          const valor = chip.dataset.comp;
 
-    renderizarTabela(false);
+          if (valor === 'Sem complementos') {
+            complementosSelecionados = [];
+          } else {
+            const idx = complementosSelecionados.indexOf(valor);
+            if (idx > -1) {
+              complementosSelecionados.splice(idx, 1);
+            } else {
+              complementosSelecionados.push(valor);
+            }
+          }
+
+          atualizarVisualChipsComplementos();
+          atualizarVisualizacaoComanda(true);
+        });
+      });
+
+      // Atualização em tempo real nos campos de texto
+      inputNome.addEventListener('input', () => {
+        if (inputNome.value.trim()) {
+          erroNome.classList.add('hidden');
+          inputNome.classList.remove('border-red-500');
+        }
+        atualizarVisualizacaoComanda(true);
+      });
+
+      inputObs.addEventListener('input', () => {
+        atualizarVisualizacaoComanda(true);
+      });
+
+      // Submissão do formulário (Finalizar Pedido e Gerar Comanda)
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        const nomeCliente = inputNome.value.trim();
+        if (!nomeCliente) {
+          erroNome.classList.remove('hidden');
+          inputNome.classList.add('border-red-500');
+          inputNome.focus();
+          return;
+        }
+
+        const numeroPedidoAtual = proximoNumero;
+        const complementosTexto = obterTextoComplementos();
+
+        // Adiciona no topo da planilha simulada
+        pedidos.unshift({
+          id: numeroPedidoAtual,
+          hora: obterHoraAtual(),
+          cliente: nomeCliente,
+          tipo: tipoSelecionado,
+          sabor: saborSelecionado,
+          complementos: complementosTexto
+        });
+
+        // Fixa o número gerado na comanda e prepara o próximo sequencial
+        numeroExibidoNaComanda = numeroPedidoAtual;
+        proximoNumero += 1;
+        pedidoAtualJaFinalizado = true;
+
+        atualizarVisualizacaoComanda(false);
+        renderizarPlanilha(true);
+        animarPipelineImpressao(numeroPedidoAtual);
+      });
+
+      // Botão: Limpar / Novo Pedido
+      btnNovoPedido.addEventListener('click', () => {
+        inputNome.value = '';
+        inputObs.value = '';
+        complementosSelecionados = [];
+        erroNome.classList.add('hidden');
+        inputNome.classList.remove('border-red-500');
+
+        numeroExibidoNaComanda = proximoNumero;
+        pedidoAtualJaFinalizado = false;
+
+        atualizarVisualChipsComplementos();
+        atualizarVisualizacaoComanda(false);
+        resetarBarraStatus();
+        inputNome.focus();
+      });
+
+      // Botão: Imprimir Comanda
+      btnImprimir.addEventListener('click', () => {
+        window.print();
+      });
+
+      // Botão: Restaurar exemplos na planilha
+      btnRestaurar.addEventListener('click', () => {
+        pedidos = JSON.parse(JSON.stringify(PEDIDOS_INICIAIS));
+        proximoNumero = 103;
+        numeroExibidoNaComanda = 103;
+        pedidoAtualJaFinalizado = false;
+
+        renderizarPlanilha(false);
+        atualizarVisualizacaoComanda(false);
+        resetarBarraStatus();
+
+        toastPlanilhaTexto.textContent = 'Planilha restaurada para os pedidos iniciais de demonstração (#101 e #102).';
+        toastPlanilha.classList.remove('hidden');
+      });
+
+      btnFecharToast.addEventListener('click', () => {
+        toastPlanilha.classList.add('hidden');
+      });
+
+      // Inicialização na carga da página
+      renderizarPlanilha(false);
+      atualizarVisualizacaoComanda(false);
+    })();
   </script>
 </body>
 </html>
